@@ -186,15 +186,15 @@ h3 {
     }
 }
 
-/*---------- Campus ----------*/
-.campus {
+/*---------- Location ----------*/
+.location {
     width: 80%;
     margin: auto;
     text-align: center;
     padding-top: 60px;
 }
 
-.campus-col {
+.location-col {
     flex-basis: 32%;
     border-radius: 10px;
     margin-bottom: 30px;
@@ -202,7 +202,7 @@ h3 {
     overflow: hidden;
 }
 
-.campus-col img {
+.location-col img {
     width: 100%;
     display: block;
 }
@@ -489,13 +489,13 @@ h3 {
 }
 
 /*---------- Contact Page ----------*/
-.location {
+.contact-location {
     width: 80%;
     margin: auto;
     padding: 80px 0;
 }
 
-.location iframe{
+.contact-location iframe{
     width: 100%;
 }
 
