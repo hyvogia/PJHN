@@ -1,5 +1,4 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import './App.css'
 import Contact from './components/Contact'
 import Home from './components/Home'
 import Navbar from './components/Navbar'
@@ -15,8 +14,8 @@ function App() {
         <Route path="/contact" element={<Contact />} />
       </Routes>
       {/* ---------- Footer ---------- */}
-      <section className="footer">
-        <p id="custom-footer">@ Hy Vo {currentYear}</p>
+      <section className="w-full py-[30px] text-center">
+        <p id="custom-footer" className="p-[10px] text-[14px] leading-[22px] font-light text-[#777]">@ Hy Vo {currentYear}</p>
       </section>
     </BrowserRouter>
   )
