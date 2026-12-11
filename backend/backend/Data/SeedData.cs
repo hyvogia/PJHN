@@ -20,6 +20,32 @@ namespace backend.Data
                 );
             }
 
+            if (!context.ShippingMark.Any())
+            {
+                context.ShippingMark.Add(
+                    new ShippingMark
+                    {
+                        CartonNumber = 1,
+                        BuyerCartonNumber = 1,
+                        StylePPJ = "PPJ-2026-01",
+                        Brand = "PJHN",
+                        Description = "Men's Cotton T-Shirt",
+                        Fab = "100% Cotton",
+                        ColorName = "Navy Blue",
+                        SizeS = 10,
+                        SizeM = 15,
+                        SizeL = 15,
+                        SizeXL = 10,
+                        TotalQuantity = 50,
+                        CartonQuantity = 1,
+                        TotalPieces = 50,
+                        TotalNetWeight = 12.5,
+                        TotalGrossWeight = 14.0,
+                        Dimension = "60x40x30"
+                    }
+                );
+            }
+
             context.SaveChanges();
         }
     }

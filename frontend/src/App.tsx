@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Contact from './components/Contact'
 import Home from './components/Home'
 import Navbar from './components/Navbar'
+import Printing from './components/Printing'
 
 const currentYear = new Date().getFullYear()
 
@@ -11,6 +12,7 @@ function App() {
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/printing" element={<Printing />} />
         <Route path="/contact" element={<Contact />} />
       </Routes>
       {/* ---------- Footer ---------- */}
