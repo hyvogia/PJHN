@@ -1,4 +1,47 @@
+import { useState } from 'react'
+
+const API_CONTACT_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/Clients/Contact`
+
+const contactInputClass =
+  'mb-[17px] box-border w-full border border-[#ccc] p-[15px] outline-none'
+
 function Contact() {
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [subject, setSubject] = useState('')
+  const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSubmitting(true)
+    setErrorMessage('')
+    setSuccessMessage('')
+
+    try {
+      const res = await fetch(API_CONTACT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, subject, message }),
+      })
+      const body = await res.json().catch(() => null)
+      if (!res.ok) {
+        throw new Error(body?.message ?? `Failed to send message (${res.status})`)
+      }
+      setSuccessMessage(body?.message ?? 'Your message has been sent successfully.')
+      setName('')
+      setEmail('')
+      setSubject('')
+      setMessage('')
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Unable to send message.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
     <>
       {/* ---------- Contact Us ---------- */}
@@ -30,6 +73,17 @@ function Contact() {
                 <p className="p-0 text-[14px] leading-[22px] font-light text-[#777]">Email us your query</p>
               </span>
             </div>
+          </div>
+          <div className="mb-[30px] basis-[48%]">
+            <form onSubmit={handleSubmit}>
+              <input type="text" name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" required className={contactInputClass} />
+              <input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter email address" required className={contactInputClass} />
+              <input type="text" name="subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Enter your subject" required className={contactInputClass} />
+              <textarea rows={8} name="message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Message" required className={contactInputClass}></textarea>
+              {errorMessage && <p className="mb-3 text-[14px] text-red-600">{errorMessage}</p>}
+              {successMessage && <p className="mb-3 text-[14px] text-green-600">{successMessage}</p>}
+              <button type="submit" disabled={submitting} className="relative inline-block cursor-pointer border border-[#f44336] bg-transparent px-[13px] py-3 text-[13px] text-[#f44336] no-underline transition-colors duration-1000 hover:bg-[#f44336] hover:text-white disabled:cursor-not-allowed disabled:opacity-50">{submitting ? 'Sending...' : 'Send Message'}</button>
+            </form>
           </div>
         </div>
       </section>
