@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import CreateShippingMark from './CreateShippingMark'
 
-interface ShippingMark {
+export interface ShippingMark {
   id: number
   cartonNumber: number
   buyerCartonNumber: number
@@ -35,22 +36,6 @@ interface ShippingMarkDetailsResponse {
   values: number[]
 }
 
-const emptyForm: Omit<ShippingMark, 'id'> = {
-  cartonNumber: 0,
-  buyerCartonNumber: 0,
-  stylePPJ: '',
-  brand: '',
-  description: '',
-  fab: '',
-  colorName: '',
-  totalQuantity: 0,
-  cartonQuantity: 0,
-  totalPieces: 0,
-  totalNetWeight: 0,
-  totalGrossWeight: 0,
-  dimension: '',
-}
-
 const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 const API_BASE = `${API_ORIGIN}/api/ShippingMarks`
 
@@ -82,7 +67,6 @@ function Printing() {
   const [detailsModal, setDetailsModal] = useState<ShippingMarkDetailsResponse | null>(null)
   const [formModalOpen, setFormModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<ShippingMark | null>(null)
-  const [formData, setFormData] = useState<Omit<ShippingMark, 'id'>>(emptyForm)
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -279,53 +263,18 @@ function Printing() {
 
   const handleOpenCreate = () => {
     setEditingItem(null)
-    setFormData(emptyForm)
     setFormModalOpen(true)
   }
 
   const handleOpenEdit = (item: ShippingMark) => {
     setEditingItem(item)
-    setFormData({
-      cartonNumber: item.cartonNumber,
-      buyerCartonNumber: item.buyerCartonNumber,
-      stylePPJ: item.stylePPJ,
-      brand: item.brand,
-      description: item.description,
-      fab: item.fab,
-      colorName: item.colorName,
-      totalQuantity: item.totalQuantity,
-      cartonQuantity: item.cartonQuantity,
-      totalPieces: item.totalPieces,
-      totalNetWeight: item.totalNetWeight,
-      totalGrossWeight: item.totalGrossWeight,
-      dimension: item.dimension,
-    })
     setFormModalOpen(true)
   }
 
-  const handleSaveForm = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setErrorMessage('')
-    setSuccessMessage('')
-    try {
-      const isEdit = editingItem !== null
-      const url = isEdit ? `${API_BASE}/${editingItem.id}` : API_BASE
-      const method = isEdit ? 'PUT' : 'POST'
-      const bodyPayload = isEdit ? { ...editingItem, ...formData } : formData
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyPayload),
-      })
-      if (!res.ok) {
-        throw new Error(`Save failed (${res.status})`)
-      }
-      setFormModalOpen(false)
-      setSuccessMessage(isEdit ? 'Shipping mark updated.' : 'Shipping mark created.')
-      await fetchShippingMarks()
-    } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to save shipping mark.')
-    }
+  const handleFormSaved = async (message: string) => {
+    setFormModalOpen(false)
+    setSuccessMessage(message)
+    await fetchShippingMarks()
   }
 
   return (
@@ -530,68 +479,7 @@ function Printing() {
       )}
 
       {formModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between border-b pb-2">
-              <h2 className="text-[20px] font-semibold">{editingItem === null ? 'Create Shipping Mark' : 'Edit Shipping Mark'}</h2>
-              <button type="button" onClick={() => setFormModalOpen(false)} className="cursor-pointer text-[20px] text-gray-500 hover:text-black">×</button>
-            </div>
-            <form onSubmit={handleSaveForm} className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Carton Number</label>
-                <input type="number" required value={formData.cartonNumber} onChange={(e) => setFormData({ ...formData, cartonNumber: Number(e.target.value) })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Buyer Carton Number</label>
-                <input type="number" required value={formData.buyerCartonNumber} onChange={(e) => setFormData({ ...formData, buyerCartonNumber: Number(e.target.value) })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Style PPJ</label>
-                <input type="text" value={formData.stylePPJ} onChange={(e) => setFormData({ ...formData, stylePPJ: e.target.value })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Brand</label>
-                <input type="text" value={formData.brand} onChange={(e) => setFormData({ ...formData, brand: e.target.value })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Description</label>
-                <input type="text" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Color Name</label>
-                <input type="text" value={formData.colorName} onChange={(e) => setFormData({ ...formData, colorName: e.target.value })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Total Quantity</label>
-                <input type="number" required value={formData.totalQuantity} onChange={(e) => setFormData({ ...formData, totalQuantity: Number(e.target.value) })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Carton Quantity</label>
-                <input type="number" required value={formData.cartonQuantity} onChange={(e) => setFormData({ ...formData, cartonQuantity: Number(e.target.value) })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Total Pieces</label>
-                <input type="number" required value={formData.totalPieces} onChange={(e) => setFormData({ ...formData, totalPieces: Number(e.target.value) })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Dimension</label>
-                <input type="text" required value={formData.dimension} onChange={(e) => setFormData({ ...formData, dimension: e.target.value })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Total Net Weight</label>
-                <input type="number" step="any" required value={formData.totalNetWeight} onChange={(e) => setFormData({ ...formData, totalNetWeight: Number(e.target.value) })} className={inputClass} />
-              </div>
-              <div>
-                <label className="mb-1 block text-[13px] font-medium">Total Gross Weight</label>
-                <input type="number" step="any" required value={formData.totalGrossWeight} onChange={(e) => setFormData({ ...formData, totalGrossWeight: Number(e.target.value) })} className={inputClass} />
-              </div>
-              <div className="mt-2 flex justify-end gap-2 md:col-span-2">
-                <button type="button" onClick={() => setFormModalOpen(false)} className="cursor-pointer rounded border border-gray-300 px-4 py-2 text-[14px]">Cancel</button>
-                <button type="submit" className="cursor-pointer rounded bg-[#f44336] px-4 py-2 text-[14px] text-white">Save</button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <CreateShippingMark key={editingItem ? editingItem.id : 'new'} editingItem={editingItem} apiBase={API_BASE} onClose={() => setFormModalOpen(false)} onSaved={handleFormSaved} onError={setErrorMessage} />
       )}
     </div>
   )
