@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
-const API_CONTACT_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/Clients/Contact`
+const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+const API_CONTACT_URL = `${API_ORIGIN}/api/Clients/Contact`
 
 const contactInputClass =
   'mb-[17px] box-border w-full border border-[#ccc] p-[15px] outline-none'

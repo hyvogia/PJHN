@@ -51,7 +51,8 @@ const emptyForm: Omit<ShippingMark, 'id'> = {
   dimension: '',
 }
 
-const API_BASE = `${import.meta.env.VITE_API_URL ?? ''}/api/ShippingMarks`
+const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+const API_BASE = `${API_ORIGIN}/api/ShippingMarks`
 
 const cardClass = 'mb-4 rounded border border-gray-200 bg-white shadow-md'
 const toggleBtnClass =
